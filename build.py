@@ -6,7 +6,7 @@ from data import BRANDS, FAMILIES, our_model
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
 SITE_NAME = "ArcSource Xenon"          # demo 占位品牌名,Heng 可改
-WA = "8613800000000"                     # WhatsApp 占位号码,Heng 可改
+WA = "8615890131767"                     # WhatsApp 占位号码,Heng 可改
 BASE = ""                                # 相对路径,GitHub Pages 子路径也能跑
 
 def slugify(s):
