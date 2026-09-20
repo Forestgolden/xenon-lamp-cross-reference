@@ -65,7 +65,7 @@ FAMILIES = [
      {"osram":"XBO 3000W/HS OFR","ushio":"UXL-30SC","christie":"CXL-30SC","orc":"XM3000HS","hanovia":"XH3000HS","yumex":"YXL-30SC","sqp":"SX30002","lti":"LTIX-3000W-HS"},
      ["Lycian 1293 X3K (3000W)","Christie 35mm/70mm consoles (3000W)"]),
     ("3000w-h", 3000, "Short-arc, horizontal, H type", "35mm cinema",
-     {"osram":"XBO 3000W/H OFR","ushio":"UXL-3000HR","christie":"CXL-30","orc":"XM3000H/VC","hanovia":"CH3000HWL","philips":"CSX3000W/HC","yumex":"YXL-30","sqp":"SX30001XG","lti":"LTIX-3000W-H"},
+     {"osram":"XBO 3000W/H OFR","ushio":"UXL-3000HR","christie":"CXL-3000/30R","orc":"XM3000H/VC","hanovia":"CH3000HWL","philips":"CSX3000W/HC","yumex":"YXL-30","sqp":"SX30001","lti":"LTIX-3000W-H"},
      ["Strong Xenon Gladiator III","Christie 35mm consoles (3000W)"]),
     ("3000w-htp",3000,"Short-arc, HTP type", "Large-format cinema",
      {"osram":"XBO 3000W/HTP OFR","ushio":"UXL-3000HA","orc":"XM3000HTP","hanovia":"CH3000HTP","lti":"LTIX-3000W-HTP"},
