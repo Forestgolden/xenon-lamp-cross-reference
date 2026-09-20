@@ -214,8 +214,13 @@ def xref_page():
     return shell("Xenon Lamp Cross Reference Chart — OSRAM, USHIO, Christie, ORC, Hanovia, Philips", body, "Interchange chart for xenon short-arc lamps across all major brands, 500W–10kW.")
 
 # ---------- 写文件 ----------
-if os.path.exists(OUT): shutil.rmtree(OUT)
-os.makedirs(os.path.join(OUT,'lamps')); os.makedirs(os.path.join(OUT,'brands'))
+# 只清生成物,保留 site/.git(gh-pages 分支仓库),否则 Windows 下只读对象文件会让 rmtree 报错
+if os.path.exists(OUT):
+    for name in os.listdir(OUT):
+        if name == '.git': continue
+        p = os.path.join(OUT, name)
+        shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+os.makedirs(os.path.join(OUT,'lamps'), exist_ok=True); os.makedirs(os.path.join(OUT,'brands'), exist_ok=True)
 def w(p, s):
     with open(os.path.join(OUT,p),'w',encoding='utf-8') as f: f.write(s)
 
