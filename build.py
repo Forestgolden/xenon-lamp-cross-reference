@@ -5,8 +5,9 @@ import os, json, re, html, shutil
 from data import BRANDS, FAMILIES, our_model
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
-SITE_NAME = "ArcSource Xenon"          # demo 占位品牌名,Heng 可改
-WA = "8615890131767"                     # WhatsApp 占位号码,Heng 可改
+SITE_NAME = "Kilowatt Lamps (Archive Demo)"
+WA = "8613049301888"
+OFFICIAL = "https://kilowattlamps.com"
 BASE = ""                                # 相对路径,GitHub Pages 子路径也能跑
 
 def slugify(s):
@@ -84,16 +85,26 @@ document.addEventListener('DOMContentLoaded',()=>{const i=document.getElementByI
 """
 
 def shell(title, body, desc, base="", canonical="", extra_head=""):
+    target_url = OFFICIAL + (canonical if canonical else "/")
+    banner = (
+        f'<div style="background:#fff7ed;border-bottom:2px solid #f59e0b;padding:12px 16px;text-align:center;font-size:14px;color:#7c2d12">'
+        f'<b>Moved:</b> This early demo has been superseded by our official technical catalog &amp; RFQ portal at '
+        f'<a href="{target_url}" style="font-weight:700;color:#9a3412;text-decoration:underline">{target_url}</a> '
+        f'(Email: <a href="mailto:sales@kilowattlamps.com" style="color:#9a3412">sales@kilowattlamps.com</a> · WhatsApp: +86 130 4930 1888).'
+        f'</div>'
+    )
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {extra_head}
 <style>{CSS}</style></head><body>
-<div class="top"><div class="in"><a class="brand" href="{base}index.html">ARC<span>SOURCE</span> XENON</a>
-<div class="nav"><a href="{base}index.html">Home</a><a href="{base}cross-reference.html">Cross Reference</a><a href="{base}brands.html">Brands</a><a href="https://wa.me/{WA}">WhatsApp</a></div></div></div>
+{banner}
+<div class="top"><div class="in"><a class="brand" href="{OFFICIAL}/">KILOWATT <span>LAMPS</span></a>
+<div class="nav"><a href="{OFFICIAL}/">Official Site</a><a href="{OFFICIAL}/cross-reference">Cross Reference</a><a href="{OFFICIAL}/quote">Request Quote</a><a href="https://wa.me/{WA}">WhatsApp</a></div></div></div>
 {body}
-<footer><div class="in">© {SITE_NAME} · Compatible xenon short-arc lamps for cinema, stage, searchlight & solar-simulator applications. All brand names and model numbers belong to their respective owners and are used for cross-reference only. Demo data — verify specifications before ordering.</div></footer>
+<footer><div class="in">© Kilowatt Lamps · Archive demo only. Visit our official catalog at <a href="{OFFICIAL}/">kilowattlamps.com</a>. All OEM brand names and part numbers belong to their respective owners and are shown for identification only.</div></footer>
 {SEARCH_JS % {'base': base}}
 </body></html>"""
 
@@ -148,8 +159,8 @@ def lamp_page(L):
 <div><b>Lead time</b>2–3 days in stock · DHL/FedEx</div>
 </div>
 
-<div class="cta"><div><h3>Need a {html.escape(L['model'])} replacement?</h3><p>Same wattage, same base, same lamphouse — at 1/3 of the original price. Send the model number, get a quote today.</p></div>
-<a class="btn wa" href="{wa_link('Hi, I need a replacement for '+L['brand_name']+' '+L['model']+' ('+str(L['watt'])+'W). Please quote '+L['ours']+'.')}">Get quote on WhatsApp</a></div>
+<div class="cta"><div><h3>Need a {html.escape(L['model'])} replacement?</h3><p>Verified wattage, base and lamphouse fit — visit our official portal at kilowattlamps.com for a 24-hour written quote.</p></div>
+<a class="btn wa" href="{OFFICIAL}/quote?model={L['brand_name']}+{L['model']}">Request quote on kilowattlamps.com</a></div>
 
 <h2>Cross reference — lamps equivalent to {html.escape(L['brand_name'])} {html.escape(L['model'])}</h2>
 <table><tr><th style="width:36%">Manufacturer</th><th>Equivalent model</th></tr>{eq_rows}
@@ -164,7 +175,7 @@ def lamp_page(L):
 <p class="note">Cross-reference data compiled from published manufacturer and distributor charts. {SITE_NAME} lamps are compatible replacements and are not manufactured by or affiliated with {html.escape(L['brand_name'])}. Verify lamphouse compatibility before ordering.</p>
 </div>"""
     head = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
-    return shell(t, body, desc, base=base, extra_head=head)
+    return shell(t, body, desc, base=base, canonical=f"/lamps/{L['slug']}", extra_head=head)
 
 # ---------- 品牌页 ----------
 def brand_page(b):
@@ -175,7 +186,7 @@ def brand_page(b):
     body = f"""<div class="in" style="padding-top:22px"><div class="crumb"><a href="{base}index.html">Home</a> › {html.escape(BRANDS[b])}</div>
 <h1>{html.escape(BRANDS[b])} xenon lamps — compatible replacements</h1><p class="sub">{len(items)} models cross-referenced. Click any model for equivalents and a quote.</p>
 <div class="grid">{cards}</div></div>"""
-    return shell(t, body, f"Compatible replacements and cross reference for {len(items)} {BRANDS[b]} xenon short-arc lamp models.", base=base)
+    return shell(t, body, f"Compatible replacements and cross reference for {len(items)} {BRANDS[b]} xenon short-arc lamp models.", base=base, canonical=f"/brands/{b}")
 
 # ---------- 首页 / 品牌索引 / 对照总表 ----------
 def index_page():
@@ -183,7 +194,7 @@ def index_page():
     brand_cards = "".join(f"<div class='card'><a href='brands/{b}.html'>{html.escape(BRANDS[b])}</a><div class='m'>{len(by_brand[b])} models</div></div>" for b in by_brand)
     body = f"""<div class="hero"><div class="in">
 <h1>Xenon short-arc lamp cross reference &amp; replacements</h1>
-<p class="sub">Type any OSRAM XBO, USHIO UXL/DXL, Christie CXL/CDXL, ORC, Hanovia, Philips or LTI model — get every equivalent and a compatible replacement at 1/3 of the original price.</p>
+<p class="sub">Archive demo. Please use our updated official catalog at <a href="{OFFICIAL}/">kilowattlamps.com</a> covering 1–30 kW xenon, mercury lithography and UV exposure lamps.</p>
 <div class="search"><input id="q" placeholder="e.g. XBO 2000W/HS, UXL-30SC, CDXL-30, XM4500HS" autocomplete="off"><button onclick="go(document.getElementById('q').value)">Find equivalents</button></div>
 <div id="res"></div>
 <p class="sub" style="font-size:13px">{len(LAMPS)} models · {len(FAMILIES)} lamp families · 500W – 10,000W · cinema, digital cinema, follow spots, searchlights, solar simulators</p>
@@ -198,7 +209,7 @@ def index_page():
 
 def brands_index():
     cards = "".join(f"<div class='card'><a href='brands/{b}.html'>{html.escape(BRANDS[b])}</a><div class='m'>{len(by_brand[b])} models</div></div>" for b in by_brand)
-    return shell("Brands — xenon lamp cross reference", f"<div class='in' style='padding-top:22px'><h1>Brands</h1><div class='grid'>{cards}</div></div>", "All xenon lamp brands with compatible replacements.")
+    return shell("Brands — xenon lamp cross reference", f"<div class='in' style='padding-top:22px'><h1>Brands</h1><div class='grid'>{cards}</div></div>", "All xenon lamp brands with compatible replacements.", canonical="/brands")
 
 def xref_page():
     rows = ""
@@ -211,7 +222,7 @@ def xref_page():
 <div class="search"><input id="q" placeholder="Search a model…" autocomplete="off"><button onclick="go(document.getElementById('q').value)">Search</button></div><div id="res"></div>
 <div style="overflow-x:auto"><table><tr><th>Wattage / type</th>{heads}<th>{SITE_NAME}</th></tr>{rows}</table></div>
 <p class="note">Sources: Superior Quartz short-arc cross reference; Techni-Lux Xenon Cross Reference Guide; manufacturer data. Demo — verify before ordering.</p></div>"""
-    return shell("Xenon Lamp Cross Reference Chart — OSRAM, USHIO, Christie, ORC, Hanovia, Philips", body, "Interchange chart for xenon short-arc lamps across all major brands, 500W–10kW.")
+    return shell("Xenon Lamp Cross Reference Chart — OSRAM, USHIO, Christie, ORC, Hanovia, Philips", body, "Interchange chart for xenon short-arc lamps across all major brands, 500W–10kW.", canonical="/cross-reference")
 
 # ---------- 写文件 ----------
 # 只清生成物,保留 site/.git(gh-pages 分支仓库),否则 Windows 下只读对象文件会让 rmtree 报错
@@ -229,7 +240,6 @@ for b in by_brand: w(f'brands/{b}.html', brand_page(b))
 for L in LAMPS: w(f'lamps/{L["slug"]}.html', lamp_page(L))
 w('data.json', json.dumps([dict(slug=L['slug'],brand_name=L['brand_name'],model=L['model'],watt=L['watt'],ours=L['ours'],eqn=len(L['equivalents'])) for L in LAMPS], ensure_ascii=False))
 urls = ['index.html','brands.html','cross-reference.html']+[f'brands/{b}.html' for b in by_brand]+[f'lamps/{L["slug"]}.html' for L in LAMPS]
-w('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{{BASEURL}}/{u}</loc></url>' for u in urls)+'</urlset>')
-w('robots.txt', 'User-agent: *\nAllow: /\nSitemap: {BASEURL}/sitemap.xml\n')
+w('robots.txt', 'User-agent: *\nAllow: /\n')
 w('.nojekyll','')
 print('型号页:',len(LAMPS),'| 家族:',len(FAMILIES),'| 品牌:',len(by_brand),'| 总页数:',len(urls))
